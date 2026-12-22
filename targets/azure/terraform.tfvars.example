@@ -1,0 +1,15 @@
+# Copy to terraform.tfvars (which git ignores) and edit.
+# The subscription is not set here: export ARM_SUBSCRIPTION_ID instead.
+
+# Required. Your public address: curl -4 https://checkip.amazonaws.com
+allowed_cidr = "203.0.113.7/32"
+
+# Optional, shown with their defaults.
+# name          = "demo"
+# location      = "uksouth"
+# instance_type = "Standard_B2ats_v2"
+# hosts = {
+#   web1 = { role = "web" }
+#   web2 = { role = "web" }
+#   lb1  = { role = "lb" }
+# }
