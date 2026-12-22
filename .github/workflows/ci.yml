@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.3
+      - uses: terraform-linters/setup-tflint@v6
+        with:
+          tflint_version: v0.66.0
+      - run: make lint
+
+  # Mocked providers, so no cloud credentials are used.
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [modules/inventory, targets/docker, targets/aws, targets/gcp, targets/azure]
+        terraform: ["1.9.8", "1.17.3"] # oldest supported, and current
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ matrix.terraform }}
+      - run: make keys
+      - run: terraform -chdir=${{ matrix.dir }} init -input=false
+      - run: terraform -chdir=${{ matrix.dir }} validate
+      - run: terraform -chdir=${{ matrix.dir }} test
+
+  docker-e2e:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false # the wrapper breaks "output -raw" redirects
+      - run: pip install ansible-core==2.22.1
+      - run: make e2e
