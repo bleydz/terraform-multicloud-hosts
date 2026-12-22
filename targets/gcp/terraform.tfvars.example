@@ -1,0 +1,18 @@
+# Copy to terraform.tfvars (which git ignores) and edit.
+
+# Required. List yours with: gcloud projects list
+project_id = "my-project-id"
+
+# Required. Your public address: curl -4 https://checkip.amazonaws.com
+allowed_cidr = "203.0.113.7/32"
+
+# Optional, shown with their defaults.
+# name          = "demo"
+# region        = "europe-west2"
+# zone          = "europe-west2-a"
+# instance_type = "e2-micro"
+# hosts = {
+#   web1 = { role = "web" }
+#   web2 = { role = "web" }
+#   lb1  = { role = "lb" }
+# }
