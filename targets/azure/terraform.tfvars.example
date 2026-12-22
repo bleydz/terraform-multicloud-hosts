@@ -1,5 +1,5 @@
 # Copy to terraform.tfvars (which git ignores) and edit.
-# The subscription is not set here: export ARM_SUBSCRIPTION_ID instead.
+# The subscription is not set here: see the README.
 
 # Required. Your public address: curl -4 https://checkip.amazonaws.com
 allowed_cidr = "203.0.113.7/32"

@@ -154,7 +154,7 @@ The steps are the same for each cloud: log in, fill in one file, and add `TARGET
 |---|---|---|---|---|
 | Command | `make up` | `make up TARGET=aws` | `make up TARGET=gcp` | `make up TARGET=azure` |
 | Settings file | none needed | `targets/aws/terraform.tfvars` | `targets/gcp/terraform.tfvars` | `targets/azure/terraform.tfvars` |
-| You must set | nothing | `allowed_cidr` | `allowed_cidr`, `project_id` | `allowed_cidr`, and `ARM_SUBSCRIPTION_ID` in the shell |
+| You must set | nothing | `allowed_cidr` | `allowed_cidr`, `project_id` | `allowed_cidr` |
 | Default place | your machine | `eu-west-2` | `europe-west2-a` | `uksouth` |
 | Default size | - | `t3.micro` | `e2-micro` | `Standard_B2ats_v2` |
 | SSH user | `ops` | `ubuntu` | `ops` | `ops` |
@@ -202,14 +202,16 @@ Optional settings: `region`, `instance_type` (x86_64 only), `name`, `hosts`.
 You need an existing project with billing enabled, and the [gcloud CLI](https://cloud.google.com/sdk/docs/install). The login needs `roles/compute.admin` on the project. Turning on the API also needs `roles/serviceusage.serviceUsageAdmin`; a project owner has both.
 
 ```bash
-# 1. Log in. The first is for gcloud itself, the second is what Terraform uses
+# 1. Log in to gcloud itself and pick the project
 gcloud auth login
-gcloud auth application-default login
-
-# Pick the project and turn on the Compute Engine API (once per project)
 gcloud projects list
 gcloud config set project my-project-id
+
+# Turn on the Compute Engine API (once per project)
 gcloud services enable compute.googleapis.com
+
+# A second login, which is the one Terraform uses
+gcloud auth application-default login
 
 # 2. Settings
 cp targets/gcp/terraform.tfvars.example targets/gcp/terraform.tfvars
@@ -231,14 +233,15 @@ It creates a VPC network with one subnet, three firewall rules that match on net
 
 Optional settings: `region` and `zone` (change both together), `instance_type` (x86_64 only), `name`, `hosts`.
 
-If your organisation enforces OS Login, the key in instance metadata is ignored and SSH will be refused.
+This target turns OS Login off on its instances, because OS Login ignores the key in instance metadata. It will not work in an organisation that enforces OS Login.
 
 ### Azure
 
 You need a subscription and the [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli). The login needs the Contributor role on the subscription.
 
 ```bash
-# 1. Log in and choose the subscription
+# 1. Log in and choose the subscription. The export pins it for this shell; without it, Terraform
+#    uses whichever subscription the Azure CLI has selected at the time
 az login
 az account set --subscription "My subscription"
 export ARM_SUBSCRIPTION_ID=$(az account show --query id --output tsv)
@@ -258,13 +261,13 @@ make plan TARGET=azure
 make up   TARGET=azure
 make ssh  HOST=web1
 
-# 4. Destroy. ARM_SUBSCRIPTION_ID must still be set
+# 4. Destroy, with the same subscription selected
 make down TARGET=azure
 ```
 
 It creates a resource group, a virtual network with one subnet, a network security group per role, and three VMs with static public addresses.
 
-Optional settings: `location`, `instance_type` (x86_64 only), `name`, `hosts`. New subscriptions often have no quota for some VM sizes. If the apply says a size is not available, set another `instance_type` or `location`.
+Optional settings: `location`, `instance_type` (x86_64 only), `name`, `hosts`. A subscription may have no quota for a size, or a region may not offer it. If the apply says so, set another `instance_type` or `location`.
 
 ### Going back to Docker
 
@@ -310,6 +313,8 @@ terraform {
   }
 }
 ```
+
+For Azure, `use_azuread_auth` means the login also needs the Storage Blob Data Contributor role on that container.
 
 If the target already has local state, move it with `terraform -chdir=targets/<target> init -migrate-state`.
 

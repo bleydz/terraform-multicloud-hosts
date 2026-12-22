@@ -1,6 +1,6 @@
 # Azure target: each host is a Linux VM with a public IP.
 
-# The subscription comes from ARM_SUBSCRIPTION_ID.
+# The subscription comes from ARM_SUBSCRIPTION_ID or, without it, the Azure CLI's current one.
 provider "azurerm" {
   features {}
 }
