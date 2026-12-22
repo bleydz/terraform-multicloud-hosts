@@ -120,6 +120,32 @@ The private key is not in the inventory. It is in `.keys/id_ed25519`, which git 
 
 **Cloud network rules** are the same everywhere: SSH to every host and HTTP to the load balancer, both only from `allowed_cidr`. That setting has no default, and `0.0.0.0/0` is refused.
 
+## Using the hosts
+
+With [ansible-web-stack](https://github.com/bleydz/ansible-web-stack) and [fleetcheck](https://github.com/bleydz/fleetcheck) cloned beside this repo, the inventory carries the hosts all the way to a checked service. This is a real run on the Docker target, showing only the last lines of the first two commands:
+
+```
+$ make up
+wrote build/inventory.yml for docker; service URL will be http://127.0.0.1:8080
+
+$ cd ../ansible-web-stack
+$ make deploy INVENTORY=../terraform-multicloud-hosts/build/inventory.yml \
+              KEY=../terraform-multicloud-hosts/.keys/id_ed25519
+    msg: http://127.0.0.1:8080 serves 1.1.0 from web1, web2
+
+$ cd ../fleetcheck
+$ fleetcheck -i ../terraform-multicloud-hosts/build/inventory.yml -c examples/checks.yml --wait 60
+RESULT  CHECK  HOST  TARGET                         TIME   DETAIL
+ok      ssh    lb1   127.0.0.1:2221                 2 ms   connected
+ok      ssh    web1  127.0.0.1:2222                 4 ms   connected
+ok      ssh    web2  127.0.0.1:2223                 4 ms   connected
+ok      site   lb1   http://127.0.0.1:8080/healthz  14 ms  status 200
+
+4 of 4 checks passed
+```
+
+The commands are the same after `make up TARGET=aws`, `gcp` or `azure`, because the inventory has the same shape.
+
 ## Switching to a cloud
 
 The steps are the same for each cloud: log in, fill in one file, and add `TARGET=` to the commands you already know.
