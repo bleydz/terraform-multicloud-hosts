@@ -3,6 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Always the Docker target, even if the shell is set up for a cloud.
+unset MAKEFLAGS
+export TARGET=docker
+
 command -v ansible-inventory >/dev/null || { echo "ansible-core is needed for this test" >&2; exit 1; }
 trap 'make down >/dev/null' EXIT
 
