@@ -1,0 +1,14 @@
+# Copy to terraform.tfvars (which git ignores) and edit.
+
+# Required. Your public address: curl -4 https://checkip.amazonaws.com
+allowed_cidr = "203.0.113.7/32"
+
+# Optional, shown with their defaults.
+# name          = "demo"
+# region        = "eu-west-2"
+# instance_type = "t3.micro"
+# hosts = {
+#   web1 = { role = "web" }
+#   web2 = { role = "web" }
+#   lb1  = { role = "lb" }
+# }
