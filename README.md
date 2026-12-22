@@ -1,8 +1,12 @@
 # terraform-multicloud-hosts
 
-The same small environment, two web hosts and a load balancer host, on Docker, AWS, GCP or Azure. Docker is the default and needs no cloud account; the other three are switched on with `TARGET=aws`, `TARGET=gcp` or `TARGET=azure`.
+[![CI](https://github.com/bleydz/terraform-multicloud-hosts/actions/workflows/ci.yml/badge.svg)](https://github.com/bleydz/terraform-multicloud-hosts/actions/workflows/ci.yml)
+
+Creates the same three hosts, two web and one load balancer, on Docker, AWS, GCP or Azure. You can build and test for free on your own machine, then add `TARGET=aws`, `TARGET=gcp` or `TARGET=azure` to the same commands and get the same Ansible inventory back.
 
 > **What has been tested:** the Docker target is built, checked and destroyed for real by `make e2e`. The cloud targets are validated and tested with mocked providers. They have not been applied to a live account.
+
+[Quick start](#quick-start) · [How it works](#how-it-works) · [AWS](#aws) · [GCP](#gcp) · [Azure](#azure) · [Back to Docker](#going-back-to-docker) · [Testing](#testing) · [Limits](#limits-and-what-is-left-out)
 
 ## What it does
 
@@ -120,7 +124,7 @@ The private key is not in the inventory. It is in `.keys/id_ed25519`, which git 
 
 **Cloud network rules** are the same everywhere: SSH to every host and HTTP to the load balancer, both only from `allowed_cidr`. That setting has no default, and `0.0.0.0/0` is refused.
 
-## Using the hosts
+## All three repos together
 
 With [ansible-web-stack](https://github.com/bleydz/ansible-web-stack) and [fleetcheck](https://github.com/bleydz/fleetcheck) cloned beside this repo, the inventory carries the hosts all the way to a checked service. This is a real run on the Docker target, showing only the last lines of the first two commands:
 
@@ -146,14 +150,14 @@ ok      site   lb1   http://127.0.0.1:8080/healthz  14 ms  status 200
 
 The commands are the same after `make up TARGET=aws`, `gcp` or `azure`, because the inventory has the same shape.
 
+A separate lab, [ztp-lab](https://github.com/bleydz/ztp-lab), covers zero-touch provisioning of network devices.
+
 ## Switching to a cloud
 
-The steps are the same for each cloud: log in, fill in one file, and add `TARGET=` to the commands you already know.
+The steps are the same for each cloud: log in, fill in `targets/<cloud>/terraform.tfvars`, and add `TARGET=<cloud>` to the commands you already know.
 
 | | Docker | AWS | GCP | Azure |
 |---|---|---|---|---|
-| Command | `make up` | `make up TARGET=aws` | `make up TARGET=gcp` | `make up TARGET=azure` |
-| Settings file | none needed | `targets/aws/terraform.tfvars` | `targets/gcp/terraform.tfvars` | `targets/azure/terraform.tfvars` |
 | You must set | nothing | `allowed_cidr` | `allowed_cidr`, `project_id` | `allowed_cidr` |
 | Default place | your machine | `eu-west-2` | `europe-west2-a` | `uksouth` |
 | Default size | - | `t3.micro` | `e2-micro` | `Standard_B2ats_v2` |
